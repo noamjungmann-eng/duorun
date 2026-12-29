@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "id": "duorun",
+  "version": "1.0.0",
+  "name": "DuoRun",
+  "description": "Speedrun en duo : swap, coop et seeds filtrées.",
+  "license": "MIT",
+  "environment": "*",
+  "entrypoints": { "main": ["duorun.DuoRun"] },
+  "depends": { "minecraft": "1.16.1", "fabricloader": ">=0.15.0", "fabric": "*" }
+}
