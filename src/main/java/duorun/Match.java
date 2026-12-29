@@ -21,18 +21,28 @@ final class Match {
     private boolean running, swap, wasDead;
     private int interval, remaining, elapsed;
     private UUID active, waiting;
+    private MinecraftServer owner;
 
     static int run(MinecraftServer server, String command) {
         return server.getCommandManager().execute(server.getCommandSource().withSilent(), command);
     }
 
+    String start(MinecraftServer server, DuoConfig config) {
+        randomOrder = config.randomOrder;
+        halfHeart = config.halfHeart;
+        icarus = config.icarus;
+        hardcore = config.hardcore;
+        return start(server, config.swap, config.interval);
+    }
+
     String start(MinecraftServer server, boolean swapMode, int seconds) {
-        if (running) return "Un match est déjà en cours (/duo stop).";
+        if (running && owner == server) return "Un match est déjà en cours (/duo stop).";
         List<ServerPlayerEntity> players = new ArrayList<>(server.getPlayerManager().getPlayerList());
         if (players.size() != 2) return "Il faut exactement 2 joueurs connectés.";
         int first = randomOrder ? new Random().nextInt(2) : 0;
         ServerPlayerEntity a = players.get(first);
         ServerPlayerEntity b = players.get(1 - first);
+        owner = server;
         active = a.getUuid();
         waiting = b.getUuid();
         swap = swapMode;
@@ -73,6 +83,7 @@ final class Match {
 
     void tick(MinecraftServer server) {
         if (!running) return;
+        if (owner != server) { running = false; return; } // monde quitté
         ServerPlayerEntity a = server.getPlayerManager().getPlayer(active);
         ServerPlayerEntity b = server.getPlayerManager().getPlayer(waiting);
         if (a == null || b == null) return; // en pause tant qu'un joueur est déconnecté

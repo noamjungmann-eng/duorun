@@ -13,7 +13,8 @@ import static net.minecraft.server.command.CommandManager.argument;
 import static net.minecraft.server.command.CommandManager.literal;
 
 public class DuoRun implements ModInitializer {
-    private final Match match = new Match();
+    static final Match MATCH = new Match();
+    private final Match match = MATCH;
 
     @Override
     public void onInitialize() {
@@ -51,7 +52,7 @@ public class DuoRun implements ModInitializer {
     }
 
     private int seed(CommandContext<ServerCommandSource> c, String types) {
-        SeedFilter.Result r = SeedFilter.find(types);
+        SeedFilter.Result r = SeedFilter.find(types, true);
         if (r == null) {
             c.getSource().sendError(new LiteralText("Aucune seed. Types : " + String.join(" ", SeedFilter.TYPES)));
             return 0;

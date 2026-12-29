@@ -21,7 +21,7 @@ final class SeedFilter {
         Result(long seed, String type) { this.seed = seed; this.type = type; }
     }
 
-    static Result find(String wanted) {
+    static Result find(String wanted, boolean nether) {
         List<String> types = new ArrayList<>(Arrays.asList(wanted.trim().isEmpty() ? TYPES : wanted.trim().split("\\s+")));
         if (!Arrays.asList(TYPES).containsAll(types)) return null;
         Random random = new Random();
@@ -29,7 +29,7 @@ final class SeedFilter {
         long deadline = System.currentTimeMillis() + 20_000;
         while (System.currentTimeMillis() < deadline) {
             long seed = random.nextLong();
-            if (hasNether(seed) && hasStart(seed, type)) return new Result(seed, type);
+            if ((!nether || hasNether(seed)) && hasStart(seed, type)) return new Result(seed, type);
         }
         return null;
     }

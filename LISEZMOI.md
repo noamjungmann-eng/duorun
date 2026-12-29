@@ -14,6 +14,11 @@ L'ami peut jouer avec un Minecraft 1.16.1 normal.
 Les deux installent Radmin VPN ou Tailscale et rejoignent le même réseau.
 L'hôte ouvre son monde au LAN ; l'ami fait « Connexion directe » vers ip-vpn-de-l-hôte:port.
 
+## Menu
+Écran titre > bouton **DuoRun** (en haut à gauche). L'hôte règle le run puis clique sur "Héberger un run" :
+le monde est créé, ouvert au LAN (port 25565) et le match démarre 5 s après l'arrivée de l'ami.
+Nouveau run : quitter le monde puis relancer depuis le menu.
+
 ## Commandes
 - `/duo seed` ou `/duo seed village shipwreck` : seed filtrée (cliquer pour copier).
   Types : village shipwreck desert_pyramid ruined_portal buried_treasure.
