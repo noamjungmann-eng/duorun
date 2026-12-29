@@ -17,6 +17,7 @@ import java.util.UUID;
 
 final class Match {
     boolean randomOrder, halfHeart, icarus, hardcore;
+    String first; // joueur annoncé sur l'écran de départ
 
     private boolean running, swap, wasDead;
     private int interval, remaining, elapsed;
@@ -39,9 +40,11 @@ final class Match {
         if (running && owner == server) return "Un match est déjà en cours (/duo stop).";
         List<ServerPlayerEntity> players = new ArrayList<>(server.getPlayerManager().getPlayerList());
         if (players.size() != 2) return "Il faut exactement 2 joueurs connectés.";
-        int first = randomOrder ? new Random().nextInt(2) : 0;
-        ServerPlayerEntity a = players.get(first);
-        ServerPlayerEntity b = players.get(1 - first);
+        int index = randomOrder ? new Random().nextInt(2) : 0;
+        if (first != null) index = players.get(1).getEntityName().equals(first) ? 1 : 0;
+        first = null;
+        ServerPlayerEntity a = players.get(index);
+        ServerPlayerEntity b = players.get(1 - index);
         owner = server;
         active = a.getUuid();
         waiting = b.getUuid();
@@ -71,7 +74,7 @@ final class Match {
         run(server, "spreadplayers 0 0 0 100 false " + a.getEntityName());
         run(server, "tp " + b.getEntityName() + " " + a.getEntityName());
         if (icarus) {
-            for (ServerPlayerEntity p : swap ? players.subList(first, first + 1) : players) {
+            for (ServerPlayerEntity p : swap ? players.subList(index, index + 1) : players) {
                 run(server, "replaceitem entity " + p.getEntityName() + " armor.chest minecraft:elytra");
                 run(server, "give " + p.getEntityName() + " minecraft:firework_rocket 64");
             }

@@ -1,7 +1,6 @@
 package duorun;
 
 import net.minecraft.client.gui.screen.Screen;
-import net.minecraft.client.gui.screen.multiplayer.MultiplayerScreen;
 import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.text.LiteralText;
@@ -15,7 +14,8 @@ public class DuoScreen extends Screen {
     private static final String[] NAMES = {"Village", "Épave", "Temple du désert", "Portail en ruine", "Trésor enfoui"};
 
     private final Screen parent;
-    private String status = "Choisis au moins un type de seed";
+    private String status = "Salle privée : règle le run, puis attends ton ami";
+    private ButtonWidget play;
 
     public DuoScreen(Screen parent) {
         super(new LiteralText("DuoRun"));
@@ -29,6 +29,7 @@ public class DuoScreen extends Screen {
     @Override
     protected void init() {
         DuoClient.pending = null;
+        Lobby.host();
         int left = width / 2 - 155, right = width / 2 + 5, y = 32;
 
         cycle(left, y, () -> "Mode : " + (CONFIG.swap ? "Swap" : "Coop"), () -> CONFIG.swap = !CONFIG.swap);
@@ -46,19 +47,30 @@ public class DuoScreen extends Screen {
         toggle(right, y, "Demi-cœur", () -> CONFIG.halfHeart, () -> CONFIG.halfHeart = !CONFIG.halfHeart);
         toggle(left, y + 22, "Icare (élytres)", () -> CONFIG.icarus, () -> CONFIG.icarus = !CONFIG.icarus);
         toggle(right, y + 22, "Hardcore", () -> CONFIG.hardcore, () -> CONFIG.hardcore = !CONFIG.hardcore);
-        y += 50;
-
-        addButton(new ButtonWidget(left, y, 150, 20, new LiteralText("Héberger un run"), b -> {
+        play = addButton(new ButtonWidget(width / 2 - 100, 188, 200, 20, new LiteralText("§a▶ JOUER"), b -> {
             if (CONFIG.types.isEmpty()) {
                 status = "Active au moins un type de seed !";
             } else if (!DuoClient.host(CONFIG)) {
                 status = "Aucune seed trouvée, réessaie.";
             }
         }));
-        addButton(new ButtonWidget(right, y, 150, 20, new LiteralText("Rejoindre mon ami"),
-            b -> client.openScreen(new MultiplayerScreen(this))));
-        addButton(new ButtonWidget(width / 2 - 75, y + 22, 150, 20, new LiteralText("Retour"),
-            b -> client.openScreen(parent)));
+        play.active = Lobby.peerName != null;
+        addButton(new ButtonWidget(left, 212, 150, 20, new LiteralText("Rejoindre mon ami"), b -> {
+            Lobby.close();
+            client.openScreen(new GuestScreen(this));
+        }));
+        addButton(new ButtonWidget(right, 212, 150, 20, new LiteralText("Fermer la salle"), b -> {
+            Lobby.close();
+            client.openScreen(parent);
+        }));
+    }
+
+    @Override
+    public void tick() {
+        play.active = Lobby.peerName != null;
+        String summary = (CONFIG.swap ? "Swap " + CONFIG.interval + " s" : "Coop") + " - " + CONFIG.types.size()
+            + " type(s) de seed" + (CONFIG.hardcore ? " - hardcore" : "");
+        Lobby.send("SETTINGS " + summary);
     }
 
     private int nextInterval() {
@@ -79,9 +91,13 @@ public class DuoScreen extends Screen {
 
     @Override
     public void render(MatrixStack matrices, int mouseX, int mouseY, float delta) {
-        renderBackground(matrices);
+        Ui.background(matrices, width, height);
+        Ui.panel(matrices, width / 2 - 160, 28, 320, 156);
         drawCenteredString(matrices, textRenderer, "DuoRun", width / 2, 8, 0xFFFFFF);
         drawCenteredString(matrices, textRenderer, status, width / 2, 20, 0xAAAAAA);
+        drawCenteredString(matrices, textRenderer, Lobby.peerName != null
+            ? "§a● " + Lobby.peerName + " - dans la partie" : "§7○ En attente de ton ami... " + Lobby.status,
+            width / 2, 174, 0xFFFFFF);
         super.render(matrices, mouseX, mouseY, delta);
     }
 }

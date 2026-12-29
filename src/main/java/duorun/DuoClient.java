@@ -18,13 +18,15 @@ public class DuoClient implements ClientModInitializer {
     static DuoConfig pending;
     private static int ticks, countdown;
     private static MinecraftServer opened;
+    private static String seedType;
 
     static boolean host(DuoConfig config) {
         SeedFilter.Result result = SeedFilter.find(String.join(" ", config.types), config.nether);
         if (result == null) return false;
         pending = config;
+        seedType = result.type.replace('_', ' ');
         opened = null;
-        countdown = 100;
+        countdown = 0;
         LevelInfo info = new LevelInfo("DuoRun", GameMode.SURVIVAL, false, Difficulty.EASY, false,
             new GameRules(), DataPackSettings.SAFE_MODE);
         GeneratorOptions options = GeneratorOptions.getDefaultOptions().withHardcore(false, OptionalLong.of(result.seed));
@@ -45,21 +47,32 @@ public class DuoClient implements ClientModInitializer {
             opened = server;
             MinecraftClient.getInstance().execute(() -> {
                 boolean ok = server.openToLan(GameMode.SURVIVAL, false, 25565);
+                if (ok) Lobby.send("JOIN");
                 Match.run(server, "tellraw @a {\"text\":\"" + (ok
-                    ? "En attente de ton ami : connexion directe vers TON-IP-VPN:25565"
+                    ? "Ton ami est en train de rejoindre..."
                     : "Port 25565 occupé : ferme l'autre serveur et relance.") + "\",\"color\":\"yellow\"}");
             });
         }
         ticks++;
         if (server.getPlayerManager().getPlayerList().size() < 2) {
-            countdown = 100;
+            countdown = 0;
             if (ticks % 20 == 0) Match.run(server, "gamemode spectator @a");
             return;
         }
-        if (countdown % 20 == 0 && countdown > 0) {
-            Match.run(server, "title @a title {\"text\":\"" + countdown / 20 + "\"}");
+        countdown++;
+        if (countdown == 40) { // laisse le temps à l'ami de finir son chargement
+            MinecraftClient client = MinecraftClient.getInstance();
+            String host = client.getSession().getUsername();
+            java.util.List<String> names = new java.util.ArrayList<>();
+            server.getPlayerManager().getPlayerList().forEach(p -> names.add(p.getEntityName()));
+            String first = pending.randomOrder ? names.get(new java.util.Random().nextInt(2))
+                : names.contains(host) ? host : names.get(0);
+            DuoRun.MATCH.first = first;
+            String shown = pending.swap ? first : "tous les deux";
+            Lobby.send("COUNT " + shown + ";" + seedType);
+            client.execute(() -> client.openScreen(new CountdownScreen(shown, seedType)));
         }
-        if (--countdown <= 0) {
+        if (countdown >= 240) {
             DuoConfig config = pending;
             pending = null;
             DuoRun.MATCH.start(server, config);

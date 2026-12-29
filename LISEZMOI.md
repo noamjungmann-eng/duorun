@@ -8,16 +8,18 @@
 
 ## Installer (seulement chez l'hôte)
 Fabric Loader pour 1.16.1, puis dans `mods` : `duorun-1.0.0.jar` et Fabric API 0.18.0+build.387-1.16.1.
-L'ami peut jouer avec un Minecraft 1.16.1 normal.
+L'ami installe la même chose.
 
 ## Jouer à distance
 Les deux installent Radmin VPN ou Tailscale et rejoignent le même réseau.
 L'hôte ouvre son monde au LAN ; l'ami fait « Connexion directe » vers ip-vpn-de-l-hôte:port.
 
-## Menu
-Écran titre > bouton **DuoRun** (en haut à gauche). L'hôte règle le run puis clique sur "Héberger un run" :
-le monde est créé, ouvert au LAN (port 25565) et le match démarre 5 s après l'arrivée de l'ami.
-Nouveau run : quitter le monde puis relancer depuis le menu.
+## Salle d'attente (le mod est nécessaire chez LES DEUX, avec Fabric API)
+1. Radmin ouvert des deux côtés. Autoriser javaw.exe dans le pare-feu (ports 25565 et 25566).
+2. Hôte : DuoRun, régler le run et rester sur l'écran.
+3. Ami : DuoRun > Rejoindre mon ami > IP Radmin de l'hôte (sans port) > Rejoindre la salle.
+4. Hôte : JOUER. L'ami se connecte tout seul, puis décompte de 10 s.
+Nouveau run : l'hôte quitte le monde, rouvre DuoRun et clique sur JOUER.
 
 ## Commandes
 - `/duo seed` ou `/duo seed village shipwreck` : seed filtrée (cliquer pour copier).
